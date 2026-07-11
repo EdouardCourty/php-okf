@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ecourty\Okf\Tests\Unit\Writer;
 
+use Ecourty\Okf\Parser\FrontmatterParser;
 use Ecourty\Okf\Writer\FrontmatterWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -27,8 +28,15 @@ final class FrontmatterWriterTest extends TestCase
 
     public function testEmptyFrontmatterClosingDelimiterStaysOnItsOwnLine(): void
     {
+        // The exact YAML dump of an empty array ("{}" vs "{  }") is a Symfony
+        // Yaml implementation detail that varies across versions — assert the
+        // actual invariant instead: the closing delimiter is on its own line,
+        // so re-parsing never merges it with a trailing body.
         $yaml = (new FrontmatterWriter())->write([]);
 
-        self::assertSame("---\n{}\n---\n", $yaml);
+        $parsed = (new FrontmatterParser())->parse($yaml . "\nBody.");
+
+        self::assertSame([], $parsed['frontmatter']);
+        self::assertSame('Body.', $parsed['body']);
     }
 }
