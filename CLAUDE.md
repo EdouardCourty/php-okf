@@ -58,5 +58,12 @@ Layers, each with a single responsibility, wired together only through construct
 - `full-featured-bundle/` — every optional structural feature at once: root `index.md` declaring `okf_version`, a nested `index.md`, a `log.md`, concepts nested two directories deep, full vs. minimal frontmatter, unknown extra keys, a wrongly-typed known field (`tags` as a scalar), absolute and relative cross-links.
 - `bare-bundle/` — no `index.md`/`log.md` anywhere, a concept with no frontmatter block at all, a concept with an empty frontmatter block.
 - `nonconformant-bundle/` — a concept missing the required `type` field, to prove parsing never throws and `ConceptDocumentValidator` catches it in both modes.
+- `real-world/` — the three bundles vendored verbatim from the OKF reference implementation itself (`crypto_bitcoin`, `ga4`, `stackoverflow`; see its `README.md` for provenance). `tests/Integration/RealWorldBundleTest.php` proves the library reads, validates cleanly against, and round-trips real output of the reference implementation, not just our own fixtures.
 
 When adding a spec behavior, prefer extending or adding a fixture bundle + integration test over asserting purely against in-memory/constructed objects — several real bugs here (the `LocalFilesystem` trailing-slash bug, the `IndexDocumentParser` frontmatter-on-non-root-index bug, the empty-frontmatter `FrontmatterWriter` bug) were only reachable through an actual parse → write → re-parse cycle on disk.
+
+Don't assert the exact byte output of `Yaml::dump()` in tests — its formatting of edge cases (e.g. an empty array dumps as `"{}"` or `"{  }"` depending on the resolved `symfony/yaml` version) differs across the versions installed for different PHP runtimes. The CI matrix (PHP 8.3/8.4/8.5) can resolve different `symfony/yaml` versions per job because `composer.json` allows a broad range (`^6.4 || ^7.0 || ^8.0`); a test pinned to one version's exact formatting broke only on 8.3 in CI while passing locally. Assert the round-trip behavior (parse what was written) instead.
+
+## Commit Messages
+
+[Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`, e.g. `fix(writer): normalize empty frontmatter trailing newline`. Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`. Scope is typically the touched layer/directory (`parser`, `writer`, `model`, `validator`, `filesystem`) in lowercase.

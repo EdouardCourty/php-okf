@@ -4,6 +4,8 @@
 
 A typed PHP parser and writer for the [Open Knowledge Format](https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing?hl=en) (OKF) — directories of Markdown files with YAML frontmatter for documenting knowledge as versionable, human- and agent-readable text.
 
+> OKF is specified by Google Cloud's [`knowledge-catalog`](https://github.com/GoogleCloudPlatform/knowledge-catalog) repository — see [`okf/SPEC.md`](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) for the full spec (currently version 0.1, draft). This library is an independent PHP implementation of that spec, not an official Google product.
+
 ## Requirements
 
 - PHP 8.3+
